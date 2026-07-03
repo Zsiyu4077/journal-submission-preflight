@@ -1,5 +1,7 @@
 # Journal Submission Preflight
 
+[中文说明](README.zh-CN.md)
+
 `journal-submission-preflight` is a lightweight checker for academic manuscript
 submission packages. It inspects a manuscript folder against journal author
 instructions and produces a report of missing files, missing manuscript
