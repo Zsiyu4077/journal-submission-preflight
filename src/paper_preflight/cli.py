@@ -7,8 +7,16 @@ from .checks.docx_checks import ManuscriptFacts, check_manuscript
 from .checks.figure_checks import check_artwork
 from .checks.highlights_checks import check_highlights
 from .checks.package_checks import check_figure_files, check_required_files
+from .guide_discovery import discover_author_guide
 from .models import CheckItem
-from .profiles import load_profile, read_guide_text, refine_profile_from_guide
+from .profiles import (
+    load_profile,
+    make_base_profile,
+    read_guide_text,
+    refine_profile_from_guide,
+    save_profile,
+    slugify,
+)
 from .report import render_markdown_report, write_report
 from .scanner import choose_manuscript, scan_package
 
@@ -31,9 +39,14 @@ def build_parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check", help="Run submission package checks.")
     check.add_argument("--package", required=True, help="Submission package folder.")
     check.add_argument(
-        "--journal-profile",
-        default="elsevier-general",
-        help="Built-in profile name or path to a JSON profile.",
+        "--journal",
+        default=None,
+        help="Target journal name. The tool will try to discover its author guide and generate a local profile.",
+    )
+    check.add_argument(
+        "--profile",
+        default=None,
+        help="Optional path to an existing generated/custom JSON profile.",
     )
     check.add_argument(
         "--guide",
@@ -46,6 +59,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional explicit manuscript DOCX path.",
     )
     check.add_argument(
+        "--profile-out",
+        default=None,
+        help="Where to save the generated local profile JSON. Defaults to generated_profiles/<journal>.json.",
+    )
+    check.add_argument(
+        "--no-save-profile",
+        action="store_true",
+        help="Do not write the generated profile JSON to disk.",
+    )
+    check.add_argument(
         "--out",
         default="preflight_report.md",
         help="Markdown report output path.",
@@ -54,9 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def run_check(args: argparse.Namespace) -> None:
-    profile = load_profile(args.journal_profile)
-    guide_text = read_guide_text(args.guide)
-    profile = refine_profile_from_guide(profile, guide_text)
+    profile, guide_source, generated_profile_path = _prepare_profile(args)
 
     scan = scan_package(args.package)
     manuscript = choose_manuscript(scan, args.manuscript)
@@ -112,12 +133,66 @@ def run_check(args: argparse.Namespace) -> None:
         scan=scan,
         checks=checks,
         figure_diagnostics=figure_diagnostics,
-        guide_source=args.guide,
+        guide_source=guide_source,
     )
     output = write_report(args.out, report)
     counts = {status: sum(1 for item in checks if item.status == status) for status in ["pass", "fail", "warn", "info"]}
+    if generated_profile_path:
+        print(f"Generated profile written to: {generated_profile_path}")
     print(f"Report written to: {output}")
     print(
         f"Summary: {counts['pass']} pass, {counts['fail']} fail, "
         f"{counts['warn']} warn, {counts['info']} info"
     )
+
+
+def _prepare_profile(args: argparse.Namespace):
+    if args.profile:
+        profile = load_profile(args.profile)
+        guide_source = args.guide
+        if args.guide:
+            guide_text = read_guide_text(args.guide)
+            profile = refine_profile_from_guide(profile, guide_text, source=args.guide)
+        return profile, guide_source, None
+
+    if not args.journal and not args.guide:
+        raise SystemExit(
+            "Provide --journal for automatic guide discovery, --guide for a local guide, "
+            "or --profile for an existing generated JSON profile."
+        )
+
+    profile = make_base_profile(args.journal or "Generated journal profile")
+    guide_text = ""
+    guide_source = args.guide
+
+    if args.guide:
+        guide_text = read_guide_text(args.guide)
+    elif args.journal:
+        discovery = discover_author_guide(args.journal)
+        guide_text = discovery.text
+        guide_source = discovery.source
+        profile.raw["discovery_attempted"] = discovery.attempted
+        profile.raw["discovery_errors"] = discovery.errors
+        if discovery.found:
+            print(f"Discovered author guide: {discovery.source}")
+        else:
+            print("No reliable author guide was discovered automatically.")
+            if discovery.errors:
+                print(f"Discovery attempts: {len(discovery.attempted)}; last issue: {discovery.errors[-1]}")
+
+    if guide_text:
+        profile = refine_profile_from_guide(profile, guide_text, source=guide_source)
+    else:
+        profile.raw["source"] = guide_source
+        profile.raw["extraction_status"] = "no_guide_text"
+
+    generated_path = None
+    if not args.no_save_profile:
+        output = Path(args.profile_out) if args.profile_out else _default_profile_path(profile.name)
+        generated_path = save_profile(profile, output)
+
+    return profile, guide_source, generated_path
+
+
+def _default_profile_path(journal_name: str) -> Path:
+    return Path("generated_profiles") / f"{slugify(journal_name)}.json"

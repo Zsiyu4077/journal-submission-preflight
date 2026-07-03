@@ -73,7 +73,16 @@ def _check_one_artwork(fig: FigureInfo, profile: JournalProfile) -> list[CheckIt
         else profile.figure_formats
     )
 
-    if allowed and fig.extension not in allowed:
+    if not allowed:
+        items.append(
+            CheckItem(
+                f"artwork.format.{title_name}",
+                f"Artwork format: {title_name}",
+                "info",
+                f"Artwork format is .{fig.extension}. No allowed format list was extracted from the active profile.",
+            )
+        )
+    elif fig.extension not in allowed:
         items.append(
             CheckItem(
                 f"artwork.format.{title_name}",

@@ -8,3 +8,5 @@ build/
 *.egg-info/
 reports/
 sample_packages/
+generated_profiles/
+.paper-preflight/

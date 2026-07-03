@@ -5,7 +5,9 @@
 - Scan a submission package folder.
 - Classify likely manuscript, highlights, graphical abstract, figure, cover
   letter, supplementary, and other files.
-- Load built-in journal profiles.
+- Discover likely official author guides from a target journal name.
+- Generate local JSON profiles from author guides.
+- Load existing generated/custom local profiles.
 - Distinguish required, optional, forbidden, and unknown submission file roles.
 - Read simple author guides from TXT, PDF, DOCX, HTML, or URL.
 - Heuristically extract common requirements from author guide text.
@@ -43,8 +45,9 @@
   - halftone;
   - combination artwork;
   - graphical abstract.
-- Add profile presets for IEEE, Springer Nature, IOP, MDPI, ACS, Wiley, and
-  common Elsevier article types.
+- Improve author-guide discovery across publishers without adding fixed
+  journal-specific rule presets.
+- Add confidence scores and extracted evidence snippets to generated profiles.
 - Add HTML report output.
 
 ## Deliberate non-goals
