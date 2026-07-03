@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "journal-submission-preflight"
+version = "0.1.0"
+description = "Pre-submission checks for academic manuscript packages."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Siyu Zhang" }
+]
+dependencies = [
+  "python-docx>=1.1.0",
+  "Pillow>=10.0.0",
+  "pypdf>=4.0.0"
+]
+
+[project.scripts]
+paper-preflight = "paper_preflight.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+paper_preflight = ["profile_data/*.json"]

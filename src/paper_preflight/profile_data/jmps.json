@@ -1,0 +1,44 @@
+{
+  "name": "Journal of the Mechanics and Physics of Solids",
+  "file_requirements": {
+    "manuscript": "required",
+    "highlights": "required",
+    "graphical_abstract": "optional",
+    "figures": "required",
+    "supplementary": "optional",
+    "cover_letter": "optional",
+    "biography": "required",
+    "author_photo": "required"
+  },
+  "manuscript_sections": [
+    "title",
+    "authors",
+    "abstract",
+    "keywords",
+    "main text",
+    "figures",
+    "tables",
+    "references"
+  ],
+  "required_declarations": [
+    "Declaration of competing interest",
+    "Data availability",
+    "Funding",
+    "CRediT authorship contribution statement"
+  ],
+  "abstract_max_words": 250,
+  "keywords_min": 1,
+  "keywords_max": 7,
+  "highlights_required": true,
+  "highlights_min": 3,
+  "highlights_max": 5,
+  "highlights_max_chars": 85,
+  "graphical_abstract_required": false,
+  "graphical_abstract_min_width_px": 1328,
+  "graphical_abstract_min_height_px": 531,
+  "graphical_abstract_formats": ["tif", "tiff", "eps", "pdf", "doc", "docx", "ppt", "pptx"],
+  "figure_formats": ["tif", "tiff", "jpg", "jpeg", "png", "eps", "pdf"],
+  "max_individual_file_mb": 350,
+  "template_required": false,
+  "reference_style": "consistent_any_style_doi_recommended"
+}
